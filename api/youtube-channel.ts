@@ -1,6 +1,6 @@
 /** GET /api/youtube-channel?handle=@name — Vercel function (and Vite dev middleware). */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { lookupChannel } from './youtube';
+import { lookupChannel } from './youtube.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const handle = new URL(req.url ?? '/', 'http://localhost').searchParams.get('handle') ?? '';
