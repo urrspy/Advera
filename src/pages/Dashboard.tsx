@@ -1,13 +1,14 @@
 import { AlertTriangle, ArrowRight, Film, PenSquare, ShieldCheck, Users } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { PageHeader } from '../components/AppShell';
 import { Avatar } from '../components/Avatar';
 import { ComplianceBadge, ComplianceCell, ExperienceBadge } from '../components/Badges';
 import { usePlatformStats, useStore } from '../services/store';
-import { formatPct } from '../lib/scoring';
+import { EXPERIENCE_ORDER, EXPERIENCE_RANGES, formatPct } from '../lib/scoring';
 import { campaignCompliance, fmtDate } from '../lib/format';
-import type { ComplianceClass } from '../types';
+import type { ComplianceClass, ExperienceCategory } from '../types';
 
 function Kpi({ label, value, hint, icon: Icon, tone = 'teal' }: { label: string; value: string; hint: string; icon: typeof Users; tone?: 'teal' | 'danger' }) {
   return (
@@ -34,6 +35,7 @@ const BUCKETS: { cls: ComplianceClass; range: string; color: string }[] = [
 export default function Dashboard() {
   const { influencers, stats, collaborations, reviewByCollab, brandById, influencerById } = useStore();
   const p = usePlatformStats();
+  const [level, setLevel] = useState<ExperienceCategory | 'All'>('All');
 
   const dist = BUCKETS.map((b) => ({
     name: b.cls,
@@ -45,6 +47,7 @@ export default function Dashboard() {
 
   const top = influencers
     .filter((i) => stats.get(i.id)!.compliance !== null)
+    .filter((i) => level === 'All' || stats.get(i.id)!.experience === level)
     .sort((a, b) => {
       const sa = stats.get(a.id)!, sb = stats.get(b.id)!;
       return sb.compliance! - sa.compliance! || (sb.performance.overall ?? 0) - (sa.performance.overall ?? 0) || sb.reviewedVideos - sa.reviewedVideos;
@@ -100,7 +103,21 @@ export default function Dashboard() {
             <h2 className="font-semibold">Top-performing influencers</h2>
             <Link to="/discover" className="text-sm font-medium text-teal hover:underline">View all</Link>
           </div>
-          <ul className="mt-3 divide-y divide-line">
+          <div className="mt-3 flex flex-wrap gap-1" role="tablist" aria-label="Experience level">
+            {(['All', ...EXPERIENCE_ORDER] as const).map((l) => (
+              <button
+                key={l} type="button" role="tab" aria-selected={level === l} onClick={() => setLevel(l)}
+                title={l === 'All' ? 'All experience levels' : EXPERIENCE_RANGES[l]}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${level === l ? 'bg-ink text-white' : 'text-ink-soft hover:bg-canvas'}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          {top.length === 0 && (
+            <p className="mt-6 text-center text-sm text-ink-mute">No rated influencers at the {level} level yet.</p>
+          )}
+          <ul className="mt-2 divide-y divide-line">
             {top.map((inf, idx) => {
               const s = stats.get(inf.id)!;
               return (

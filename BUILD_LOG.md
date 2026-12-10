@@ -33,6 +33,8 @@ Time | Task | Tool used | Result | Issues and solutions
 11:16 | Production API test | Claude (built-in browser) | `/api/youtube` returned `source: youtube-data-api` (key works); invalid ID → 400 | `/api/youtube-channel` crashed (FUNCTION_INVOCATION_FAILED): Vercel's ESM runtime needs `.js` on relative imports. Fixed with `./youtube.js`
 11:20 | Pushed fix and retested | Claude (built-in browser) | Channel lookup works: real channel → 200 with live stats; unknown handle → 404; invalid handle → 400 | —
 11:21–11:22 | Production end-to-end demo test | Claude (built-in browser) | All checks passed (see Testing results) | Sidebar is a mobile menu in narrow windows; reset is reachable from the menu
+11:24–11:27 | Fixed Discover filter layout: compliance slider overflowed its box | Claude (built-in browser) | Slider uses a double-width slot; checked at 1440px and 1100px; no clipped labels | Team spotted the overflow in a screenshot
+11:28 | Dashboard "Top-performing influencers" now filterable by experience level (All / Beginner / Emerging / Experienced / Professional / Expert) | Claude (built-in browser) | Tested locally: each tab lists only that level, ranked by compliance | Shows a message when a level has no rated creators
 
 ## Testing results (actual)
 
