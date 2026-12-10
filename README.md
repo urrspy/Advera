@@ -136,7 +136,7 @@ Creators are external partners in the brand's task environment, comparable to su
 - Disclosure detection scans only the YouTube description. Verbal, on-screen or platform-label disclosures are not detected, so a brand must assess them.
 - Only YouTube is supported by the evidence checker. Instagram and TikTok have no comparable free public API.
 - Creator applications: TikTok and Instagram have no free public API, so their figures are self-reported and labelled as pending manual review. YouTube watch hours are private, so they are self-reported too. The eligibility check is rule-based, not AI.
-- AI Compliance Check: the AI reads text only (title, description, caption) and cannot watch videos, so spoken or on-screen rules are marked "cannot verify". The results are guidance, not legal advice. Rulebooks are stored in the browser (demo), and the free Gemini tier can be busy at peak times.
+- AI Compliance Check: the AI reads text only (title, description, caption) and cannot watch videos, so spoken or on-screen rules are marked "cannot verify". The results are guidance, not legal advice, and scores can vary slightly between runs because model output is not deterministic. Rulebooks are stored in the browser (demo), and the free Gemini tier can be busy at peak times.
 - There is no authentication or multi-brand accounts. "My collaborations" uses a company filter instead.
 
 ## Team
