@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-white text-ink font-sans; font-feature-settings: 'cv11', 'ss01'; }
+  h1, h2, h3, h4 { @apply tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-teal/40 ring-offset-1; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-teal text-white hover:bg-teal-dark; }
+  .btn-secondary { @apply btn border border-line bg-white text-ink hover:bg-canvas; }
+  .btn-ghost { @apply btn text-ink-soft hover:bg-canvas hover:text-ink; }
+  .btn-danger { @apply btn bg-danger text-white hover:brightness-95; }
+  .card { @apply rounded-xl border border-line bg-white shadow-card; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-mute focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15; }
+  .input-error { @apply border-danger focus:border-danger focus:ring-danger/15; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-teal; }
+  .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-mute; }
+  .td { @apply px-4 py-3.5 text-sm text-ink; }
+}
