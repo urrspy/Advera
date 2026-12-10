@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../components/AppShell';
 import { ComplianceBadge, ExperienceBadge } from '../components/Badges';
 import { StarRating } from '../components/StarRating';
+import { InfluencerPicker } from '../components/InfluencerPicker';
 import { VideoEvidenceChecker } from '../components/VideoEvidenceChecker';
 import { useToast } from '../components/Toast';
 import { useStore } from '../services/store';
@@ -38,7 +39,7 @@ export default function SubmitReview() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { influencers, influencerById, stats, submitReview, isDuplicate } = useStore();
+  const { influencerById, stats, submitReview, isDuplicate } = useStore();
 
   const initialInf = params.get('influencer') && influencerById.has(params.get('influencer')!) ? params.get('influencer')! : '';
   const [form, setForm] = useState({
@@ -62,7 +63,7 @@ export default function SubmitReview() {
   const errors = useMemo(() => {
     const e: Record<string, string> = {};
     if (!form.companyName.trim()) e.companyName = 'Company name is required.';
-    if (!form.influencerId) e.influencerId = 'Select an influencer.';
+    if (!form.influencerId) e.influencerId = 'Search for and select an influencer.';
     if (!form.campaignName.trim()) e.campaignName = 'Campaign name is required.';
     if (!form.platform) e.platform = 'Select a platform.';
     if (!form.collaborationDate) e.collaborationDate = 'Collaboration date is required.';
@@ -156,16 +157,11 @@ export default function SubmitReview() {
                 <input className={`input ${show('companyName') ? 'input-error' : ''}`} value={form.companyName} onChange={(e) => set('companyName', e.target.value)} placeholder="e.g. Northwind Apparel" />
               </Field>
               <Field label="Influencer" error={show('influencerId')}>
-                <select
-                  className={`input ${show('influencerId') ? 'input-error' : ''}`} value={form.influencerId}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setForm((f) => ({ ...f, influencerId: id, platform: id ? influencerById.get(id)!.platform : f.platform }));
-                  }}
-                >
-                  <option value="">Select influencer…</option>
-                  {[...influencers].sort((a, b) => a.name.localeCompare(b.name)).map((i) => <option key={i.id} value={i.id}>{i.name} (@{i.username})</option>)}
-                </select>
+                <InfluencerPicker
+                  value={form.influencerId}
+                  invalid={Boolean(show('influencerId'))}
+                  onChange={(id) => setForm((f) => ({ ...f, influencerId: id, platform: id ? influencerById.get(id)!.platform : f.platform }))}
+                />
               </Field>
               <Field label="Campaign name" error={show('campaignName')}>
                 <input className={`input ${show('campaignName') ? 'input-error' : ''}`} value={form.campaignName} onChange={(e) => set('campaignName', e.target.value)} placeholder="e.g. Spring Launch 2026" />
