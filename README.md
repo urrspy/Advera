@@ -39,6 +39,7 @@ ADVERE adds **accountability** as a measurable selection criterion:
 | Profile (`/influencers/:id`) | Compliance ring, disclosed/undisclosed counts, performance bars, collaboration history, Video Evidence Checker |
 | Submit review (`/review`) | Validated form with star ratings, a live preview of the updated compliance and experience, duplicate prevention and an optional evidence checker |
 | My collaborations (`/collaborations`) | All reviewed campaigns, filterable by company |
+| AI Compliance Check (`/compliance-check`) | Brands post a rulebook PDF. Creators check a YouTube link or a pasted caption against it, and Google Gemini returns a score, rule-by-rule findings, fixes and a suggested disclosure |
 | Apply as influencer (`/apply`) | Creators connect YouTube, TikTok and Instagram. An automated eligibility check compares them with each platform's published monetisation thresholds; YouTube subscriber and upload counts are verified live with `channels.list`. Approved creators join as "Not yet rated" |
 
 **Reset demo data** (bottom of the sidebar) restores the original dataset after a confirmation, so the live demo is reproducible.
@@ -54,6 +55,7 @@ React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · React Router 6 · Recharts
 | YouTube Data API v3 `videos.list` (`part=snippet,statistics`) | `api/youtube.ts` (shared logic) → Vercel function (`api/`) / Cloudflare Pages Function (`functions/`) | Key read from `YOUTUBE_API_KEY` on the server only. 6 s timeout, ID validation, quota/not-found handling. |
 | YouTube oEmbed (public, no key) | same function, fallback | Used automatically when the key is missing, the quota is exceeded or the Data API fails. Returns title, channel and thumbnail only, and the UI says that description analysis is unavailable. |
 | Manual evidence | Review form | If both APIs fail, the URL can still be attached as manual evidence. |
+| Google Gemini API `generateContent` (PDF inline + text) | `api/compliance-check.ts` | Reads the brand PDF and the content text and returns structured JSON. Key in `GEMINI_API_KEY` (server only). Model fallback order: `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-3.5-flash`; override with `GEMINI_MODEL`. |
 | YouTube Data API v3 `channels.list` (`forHandle`) | `api/youtube-channel.ts` | Live channel verification for creator applications (subscribers, videos, views). |
 
 The browser only calls `/api/youtube?id=…`. The key never appears in client code or the bundle. During `npm run dev`, a small Vite middleware serves the same handler locally.
@@ -79,6 +81,8 @@ npm run build
 | Variable | Required | Purpose |
 |---|---|---|
 | `YOUTUBE_API_KEY` | Optional (oEmbed fallback without it) | Server-side YouTube Data API v3 key |
+| `GEMINI_API_KEY` | Required for the AI Compliance Check | Server-side Google Gemini key (aistudio.google.com) |
+| `GEMINI_MODEL` | Optional | Overrides the Gemini model |
 | `VITE_SUPABASE_URL` | No (not connected) | Reserved for future Supabase integration |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | No (not connected) | Reserved; publishable key only, never the service-role key |
 
@@ -132,6 +136,7 @@ Creators are external partners in the brand's task environment, comparable to su
 - Disclosure detection scans only the YouTube description. Verbal, on-screen or platform-label disclosures are not detected, so a brand must assess them.
 - Only YouTube is supported by the evidence checker. Instagram and TikTok have no comparable free public API.
 - Creator applications: TikTok and Instagram have no free public API, so their figures are self-reported and labelled as pending manual review. YouTube watch hours are private, so they are self-reported too. The eligibility check is rule-based, not AI.
+- AI Compliance Check: the AI reads text only (title, description, caption) and cannot watch videos, so spoken or on-screen rules are marked "cannot verify". The results are guidance, not legal advice. Rulebooks are stored in the browser (demo), and the free Gemini tier can be busy at peak times.
 - There is no authentication or multi-brand accounts. "My collaborations" uses a company filter instead.
 
 ## Team

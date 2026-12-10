@@ -8,6 +8,7 @@ import Profile from './pages/Profile';
 import SubmitReview from './pages/SubmitReview';
 import Collaborations from './pages/Collaborations';
 import Apply from './pages/Apply';
+import ComplianceCheck from './pages/ComplianceCheck';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/influencers/:id" element={<AppShell><Profile /></AppShell>} />
         <Route path="/collaborations" element={<AppShell><Collaborations /></AppShell>} />
         <Route path="/review" element={<AppShell><SubmitReview /></AppShell>} />
+        <Route path="/compliance-check" element={<AppShell><ComplianceCheck /></AppShell>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

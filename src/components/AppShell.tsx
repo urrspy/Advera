@@ -1,4 +1,4 @@
-import { ClipboardList, HardDrive, LayoutDashboard, Menu, PenSquare, RotateCcw, Search, X } from 'lucide-react';
+import { ClipboardList, HardDrive, LayoutDashboard, Menu, PenSquare, RotateCcw, Search, Sparkles, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Logo } from './Logo';
@@ -12,6 +12,7 @@ const NAV = [
   { to: '/discover', label: 'Discover Influencers', icon: Search },
   { to: '/collaborations', label: 'My Collaborations', icon: ClipboardList },
   { to: '/review', label: 'Submit Review', icon: PenSquare },
+  { to: '/compliance-check', label: 'AI Compliance Check', icon: Sparkles },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

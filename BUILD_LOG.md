@@ -4,6 +4,7 @@ Challenge M1 · Hackathon 10 December 2026 · Times are Europe/Vilnius (EET).
 Only real events are recorded here.
 
 ## AI tools used
+- **Google Gemini API** (model `gemini-3.5-flash-lite`, with fallbacks), used *inside the product* for the AI Compliance Check.
 - **Claude (Anthropic), Claude app with an agentic cloud workspace.** Wrote the code, data model, documentation and SQL schema from the team's full specification prompt (summary: build ADVERE as a deployable React/TS/Vite app for challenge M1 with compliance scoring, experience categories, reviews, YouTube Data API evidence checking with an oEmbed fallback, LocalStorage fallback, README and build log).
 
 ## Log
@@ -36,6 +37,7 @@ Time | Task | Tool used | Result | Issues and solutions
 11:24–11:27 | Fixed Discover filter layout: compliance slider overflowed its box | Claude (built-in browser) | Slider uses a double-width slot; checked at 1440px and 1100px; no clipped labels | Team spotted the overflow in a screenshot
 11:28 | Dashboard "Top-performing influencers" now filterable by experience level (All / Beginner / Emerging / Experienced / Professional / Expert) | Claude (built-in browser) | Tested locally: each tab lists only that level, ranked by compliance | Shows a message when a level has no rated creators
 11:32–11:33 | Submit Review: replaced the influencer dropdown with a search-as-you-type picker (name or @handle, keyboard navigation, shows platform, followers and compliance) to scale to thousands of creators | Claude (built-in browser) | Tested locally: typing "lin" shows Lina Marković and Sofia Lind; Enter selects; platform auto-fills; live preview updates | Team request
+11:40–11:51 | AI Compliance Check (/compliance-check): brands post a rulebook PDF; creators submit a YouTube link (title and description fetched via YouTube Data API) or paste a caption/script; Google Gemini compares the content text with the PDF and returns a 0–100 score, rule-by-rule findings (met / not met / cannot verify), fixes and a ready-to-paste disclosure. Server-side `api/compliance-check.ts`, key in `GEMINI_API_KEY` | Claude, Google Gemini API, Web search for current Gemini API docs | Tested locally with a real key and a fictional "Northwind Apparel" rulebook PDF: non-compliant caption → 25/100 with correct findings (missing #ad, missing @tag, "eco-friendly" claim, "free"); YouTube link run → 200 with live metadata | First attempts failed: one model was overloaded (503) and `gemini-2.5-flash` is retired for new keys. Added an ordered model fallback (3.5-flash-lite first) plus one retry. AI cannot watch videos; spoken or on-screen rules are marked "cannot verify". Rulebooks are stored in LocalStorage (demo)
 
 ## Testing results (actual)
 
