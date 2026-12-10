@@ -6,7 +6,7 @@ ADVERE is a B2B influencer discovery, rating and advertising-transparency platfo
 
 - **Challenge code:** M1 — Influencers who don't say #ad
 - **Live application:** _add Vercel URL here_
-- **Repository:** https://github.com/urrspy/advere
+- **Repository:** https://github.com/Pikasoslieka/advere
 
 > All influencers, brands, campaigns and reviews in this prototype are **fictional demonstration data**. Compliance scores are brand-submitted assessments, not legal certification. Real YouTube metadata shown in the Video Evidence Checker is never attached to these fictional profiles.
 
