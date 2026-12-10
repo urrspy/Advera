@@ -25,10 +25,10 @@ function Kpi({ label, value, hint, icon: Icon, tone = 'teal' }: { label: string;
 }
 
 const BUCKETS: { cls: ComplianceClass; range: string; color: string }[] = [
-  { cls: 'High risk', range: '<50%', color: '#CD505F' },
-  { cls: 'Moderate risk', range: '50–74%', color: '#F0839C' },
-  { cls: 'Reliable', range: '75–89%', color: '#3A7D85' },
-  { cls: 'Excellent', range: '90–100%', color: '#00555F' },
+  { cls: 'High risk', range: '<50%', color: '#E5484D' },
+  { cls: 'Moderate risk', range: '50–74%', color: '#F5A524' },
+  { cls: 'Reliable', range: '75–89%', color: '#3F6212' },
+  { cls: 'Excellent', range: '90–100%', color: '#9CC51A' },
 ];
 
 export default function Dashboard() {
@@ -77,12 +77,12 @@ export default function Dashboard() {
           <div className="mt-4 h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dist} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="#EEF2F2" />
-                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#3F5659' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#6B7F82' }} axisLine={false} tickLine={false} />
+                <CartesianGrid vertical={false} stroke="#F0F0EC" />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#404040' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#737373' }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  cursor={{ fill: '#F7F9F9' }}
-                  contentStyle={{ borderRadius: 8, border: '1px solid #E4E9EA', fontSize: 12 }}
+                  cursor={{ fill: '#FAFAF8' }}
+                  contentStyle={{ borderRadius: 8, border: '1px solid #E8E8E4', fontSize: 12 }}
                   formatter={(v) => [`${v} influencers`, 'Count']}
                   labelFormatter={(_, payload) => payload?.[0]?.payload?.label ?? ''}
                 />

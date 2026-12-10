@@ -13,7 +13,7 @@ export function StarRating({ value, onChange, label }: { value: number; onChange
             key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n} star${n > 1 ? 's' : ''}`}
             onMouseEnter={() => setHover(n)} onClick={() => onChange(n)} className="rounded p-0.5"
           >
-            <Star size={20} className={n <= shown ? 'fill-teal text-teal' : 'text-line'} strokeWidth={1.75} />
+            <Star size={20} className={n <= shown ? 'fill-lime text-ink' : 'text-line'} strokeWidth={1.75} />
           </button>
         ))}
         <span className="ml-2 w-6 text-right text-sm tabular-nums text-ink-mute">{value || '–'}</span>

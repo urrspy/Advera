@@ -137,3 +137,67 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const r = await lookupVideo(id, process.env.YOUTUBE_API_KEY);
   return send(res, r.status, r.body);
 }
+
+// ---------------------------------------------------------------------------
+// Channel lookup for "Apply as influencer" (channels.list?forHandle=)
+// ---------------------------------------------------------------------------
+const HANDLE_RE = /^[A-Za-z0-9._-]{3,30}$/;
+
+/** Accepts "@handle", "handle" or a youtube.com/@handle URL. */
+export function normaliseHandle(input: string): string | null {
+  let h = input.trim();
+  const m = h.match(/youtube\.com\/@([^/?#]+)/i);
+  if (m) h = m[1];
+  h = h.replace(/^@/, '');
+  try {
+    h = decodeURIComponent(h);
+  } catch {
+    /* keep as is */
+  }
+  return HANDLE_RE.test(h) ? h : null;
+}
+
+export async function lookupChannel(rawHandle: string, key: string | undefined): Promise<LookupResult> {
+  const handle = normaliseHandle(rawHandle);
+  if (!handle) return { status: 400, body: { error: 'Invalid YouTube handle. Use the @handle shown on the channel page.' } };
+  if (!key) {
+    return { status: 503, body: { error: 'Live YouTube verification is not configured on the server (missing API key). Your data will be marked self-reported.' } };
+  }
+  try {
+    const url =
+      'https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics' +
+      `&forHandle=${encodeURIComponent('@' + handle)}&key=${encodeURIComponent(key)}`;
+    const { status, json } = await getJson(url);
+    if (status !== 200) {
+      const reason = json?.error?.errors?.[0]?.reason ?? `http_${status}`;
+      const quota = reason === 'quotaExceeded' || reason === 'dailyLimitExceeded';
+      return { status: 503, body: { error: quota ? 'YouTube API quota exceeded. Try again later.' : `YouTube API unavailable (${reason}).` } };
+    }
+    const item = json?.items?.[0];
+    if (!item) return { status: 404, body: { error: `No YouTube channel found for @${handle}.` } };
+    const sn = item.snippet ?? {};
+    const st = item.statistics ?? {};
+    const th = sn.thumbnails ?? {};
+    return {
+      status: 200,
+      body: {
+        source: 'youtube-data-api',
+        channel: {
+          id: item.id,
+          handle: sn.customUrl ?? '@' + handle,
+          title: sn.title ?? '',
+          description: sn.description ?? '',
+          country: sn.country ?? null,
+          publishedAt: sn.publishedAt ?? null,
+          thumbnailUrl: (th.medium ?? th.default ?? th.high)?.url ?? null,
+          subscribers: st.hiddenSubscriberCount ? null : num(st.subscriberCount),
+          subscribersHidden: Boolean(st.hiddenSubscriberCount),
+          videos: num(st.videoCount),
+          views: num(st.viewCount),
+        },
+      },
+    };
+  } catch (e) {
+    return { status: 503, body: { error: (e as Error).name === 'AbortError' ? 'YouTube API timed out.' : 'YouTube API request failed.' } };
+  }
+}

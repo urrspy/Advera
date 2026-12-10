@@ -157,6 +157,7 @@ export default function Discover() {
                             <Avatar name={i.name} size={38} />
                             <div>
                               <Link to={`/influencers/${i.id}`} className="font-semibold hover:text-teal">{i.name}</Link>
+                              {i.application && <span className="ml-2 rounded bg-lime px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">New</span>}
                               <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-mute">@{i.username} <PlatformTag platform={i.platform} /></div>
                             </div>
                           </div>

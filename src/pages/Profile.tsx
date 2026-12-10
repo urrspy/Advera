@@ -1,4 +1,4 @@
-import { ArrowLeft, Info, MapPin, PenSquare } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Clock, Info, MapPin, PenSquare } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Avatar } from '../components/Avatar';
 import { ComplianceBadge, ComplianceCell, ExperienceBadge, PlatformTag } from '../components/Badges';
@@ -49,6 +49,14 @@ export default function Profile() {
                 <span className="inline-flex items-center gap-1"><MapPin size={13} /> {inf.location}</span>
               </div>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">{inf.biography}</p>
+              {inf.application && (
+                <p className={`mt-3 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold ${inf.application.status === 'verified' ? 'bg-lime text-ink' : 'bg-amber-50 text-rose-dark'}`}>
+                  {inf.application.status === 'verified' ? <BadgeCheck size={14} /> : <Clock size={14} />}
+                  {inf.application.status === 'verified'
+                    ? `Applied via ADVERE · YouTube channel verified${inf.application.youtube?.subscribers != null ? ` (${inf.application.youtube.subscribers.toLocaleString('en-GB')} subscribers)` : ''}`
+                    : 'Applied via ADVERE · self-reported, pending manual review'}
+                </p>
+              )}
             </div>
           </div>
           <Link to={reviewLink} className="btn-primary shrink-0"><PenSquare size={16} /> Submit a review</Link>
@@ -163,7 +171,7 @@ export default function Profile() {
           onUseEvidence={(url) => navigate(`${reviewLink}&evidence=${encodeURIComponent(url)}`)}
           useLabel="Use in a review of this influencer"
         />
-        <p className="mt-2 text-xs text-ink-mute">Live YouTube metadata is shown for evidence only and is never attached to this fictional profile’s score.</p>
+        <p className="mt-2 text-xs text-ink-mute">Live YouTube metadata is shown for evidence only and is never attached to this profile’s compliance score.</p>
       </div>
     </>
   );

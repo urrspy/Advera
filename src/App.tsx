@@ -7,6 +7,7 @@ import Discover from './pages/Discover';
 import Profile from './pages/Profile';
 import SubmitReview from './pages/SubmitReview';
 import Collaborations from './pages/Collaborations';
+import Apply from './pages/Apply';
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
       <ScrollToHash />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/apply" element={<Apply />} />
         <Route path="/dashboard" element={<AppShell><Dashboard /></AppShell>} />
         <Route path="/discover" element={<AppShell><Discover /></AppShell>} />
         <Route path="/influencers/:id" element={<AppShell><Profile /></AppShell>} />

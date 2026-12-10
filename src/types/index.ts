@@ -19,6 +19,13 @@ export interface Influencer {
   engagementRate: number; // percent, e.g. 4.8
   location: string;
   createdAt: string;
+  /** Set for creators who joined through "Apply as influencer". */
+  application?: {
+    status: 'verified' | 'self-reported';
+    checkedAt: string;
+    /** Real public channel data captured at application time (YouTube only). */
+    youtube?: { channelId: string; title: string; subscribers: number | null; videos: number | null; views: number | null };
+  };
 }
 
 export interface Brand {
@@ -98,4 +105,16 @@ export interface ReviewInput {
   ratings: Ratings;
   writtenFeedback: string;
   evidenceUrl?: string;
+}
+
+export interface NewInfluencerInput {
+  name: string;
+  username: string;
+  biography: string;
+  category: Category;
+  platform: Platform;
+  followers: number;
+  engagementRate: number;
+  location: string;
+  application: NonNullable<Influencer['application']>;
 }

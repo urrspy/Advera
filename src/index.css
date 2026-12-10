@@ -5,21 +5,24 @@
 @layer base {
   html { -webkit-font-smoothing: antialiased; }
   body { @apply bg-white text-ink font-sans; font-feature-settings: 'cv11', 'ss01'; }
-  h1, h2, h3, h4 { @apply tracking-tight; }
-  :focus-visible { @apply outline-none ring-2 ring-teal/40 ring-offset-1; }
+  h1, h2, h3, h4 { letter-spacing: -0.03em; }
+  ::selection { @apply bg-lime text-ink; }
+  :focus-visible { @apply outline-none ring-2 ring-lime-deep ring-offset-1; }
 }
 
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-teal text-white hover:bg-teal-dark; }
+  .btn-primary { @apply btn bg-lime text-ink hover:bg-lime-hover; }
   .btn-secondary { @apply btn border border-line bg-white text-ink hover:bg-canvas; }
   .btn-ghost { @apply btn text-ink-soft hover:bg-canvas hover:text-ink; }
   .btn-danger { @apply btn bg-danger text-white hover:brightness-95; }
   .card { @apply rounded-xl border border-line bg-white shadow-card; }
+  .lift { @apply transition-transform duration-200 hover:-translate-y-0.5; }
   .label { @apply mb-1.5 block text-sm font-medium text-ink; }
-  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-mute focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15; }
+  .input { @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-mute focus:border-ink focus:outline-none focus:ring-2 focus:ring-lime/60; }
   .input-error { @apply border-danger focus:border-danger focus:ring-danger/15; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-teal; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink-soft; }
+  .eyebrow::before { content: ''; @apply h-1.5 w-1.5 rounded-full bg-lime-deep; }
   .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-ink-mute; }
   .td { @apply px-4 py-3.5 text-sm text-ink; }
 }

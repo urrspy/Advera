@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { Brand, Collaboration, DataSet, Influencer, InfluencerStats, Review, ReviewInput } from '../types';
+import type { Brand, Collaboration, DataSet, Influencer, InfluencerStats, NewInfluencerInput, Review, ReviewInput } from '../types';
 import { computeStats, normalise } from '../lib/scoring';
 import { loadData, resetData, saveData } from './localStore';
 
 export type SubmitResult = { ok: true; collaboration: Collaboration } | { ok: false; error: string };
+export type AddInfluencerResult = { ok: true; influencer: Influencer } | { ok: false; error: string };
 
 interface StoreValue extends DataSet {
   stats: Map<string, InfluencerStats>;
@@ -12,6 +13,8 @@ interface StoreValue extends DataSet {
   reviewByCollab: Map<string, Review>;
   submitReview: (input: ReviewInput) => SubmitResult;
   isDuplicate: (input: Pick<ReviewInput, 'companyName' | 'influencerId' | 'campaignName'>) => boolean;
+  addInfluencer: (input: NewInfluencerInput) => AddInfluencerResult;
+  usernameTaken: (username: string) => boolean;
   reset: () => void;
 }
 
@@ -102,9 +105,44 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [data, derived.influencerById, isDuplicate],
   );
 
+  const usernameTaken = useCallback(
+    (username: string) => data.influencers.some((i) => i.username.toLowerCase() === username.trim().replace(/^@/, '').toLowerCase()),
+    [data],
+  );
+
+  /** New creators start with no collaborations: "Not yet rated", Beginner. Trust is earned through brand reviews. */
+  const addInfluencer = useCallback<StoreValue['addInfluencer']>(
+    (input) => {
+      const username = input.username.trim().replace(/^@/, '');
+      if (!input.name.trim() || !username) return { ok: false, error: 'Name and handle are required.' };
+      if (usernameTaken(username)) return { ok: false, error: `@${username} is already listed on ADVERE.` };
+      if (!Number.isFinite(input.followers) || input.followers < 0) return { ok: false, error: 'Invalid follower count.' };
+      if (!Number.isFinite(input.engagementRate) || input.engagementRate < 0 || input.engagementRate > 100)
+        return { ok: false, error: 'Engagement rate must be between 0 and 100%.' };
+      const influencer: Influencer = {
+        id: uid('inf'),
+        name: input.name.trim(),
+        username,
+        biography: input.biography.trim(),
+        category: input.category,
+        platform: input.platform,
+        followers: Math.round(input.followers),
+        engagementRate: input.engagementRate,
+        location: input.location.trim() || 'Not specified',
+        createdAt: new Date().toISOString(),
+        application: input.application,
+      };
+      const next: DataSet = { ...data, influencers: [...data.influencers, influencer] };
+      saveData(next);
+      setData(next);
+      return { ok: true, influencer };
+    },
+    [data, usernameTaken],
+  );
+
   const reset = useCallback(() => setData(resetData()), []);
 
-  const value: StoreValue = { ...data, ...derived, submitReview, isDuplicate, reset };
+  const value: StoreValue = { ...data, ...derived, submitReview, isDuplicate, addInfluencer, usernameTaken, reset };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

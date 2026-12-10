@@ -2,11 +2,11 @@ import type { ComplianceClass, ExperienceCategory } from '../types';
 import { formatPct } from '../lib/scoring';
 
 export const complianceTone: Record<ComplianceClass, { text: string; bg: string; bar: string; ring: string }> = {
-  Excellent: { text: 'text-teal', bg: 'bg-teal-light', bar: 'bg-teal', ring: '#00555F' },
-  Reliable: { text: 'text-teal', bg: 'bg-teal-light', bar: 'bg-teal/70', ring: '#3A7D85' },
-  'Moderate risk': { text: 'text-rose-dark', bg: 'bg-blush', bar: 'bg-rose', ring: '#F0839C' },
-  'High risk': { text: 'text-danger', bg: 'bg-danger-light', bar: 'bg-danger', ring: '#CD505F' },
-  'Not yet rated': { text: 'text-ink-mute', bg: 'bg-canvas', bar: 'bg-line', ring: '#E4E9EA' },
+  Excellent: { text: 'text-teal', bg: 'bg-lime', bar: 'bg-lime-deep', ring: '#9CC51A' },
+  Reliable: { text: 'text-teal', bg: 'bg-teal-light', bar: 'bg-teal', ring: '#3F6212' },
+  'Moderate risk': { text: 'text-rose-dark', bg: 'bg-amber-50', bar: 'bg-rose', ring: '#F5A524' },
+  'High risk': { text: 'text-danger', bg: 'bg-danger-light', bar: 'bg-danger', ring: '#E5484D' },
+  'Not yet rated': { text: 'text-ink-mute', bg: 'bg-canvas', bar: 'bg-line', ring: '#E8E8E4' },
 };
 
 export function ComplianceBadge({ cls }: { cls: ComplianceClass }) {

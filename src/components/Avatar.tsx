@@ -1,4 +1,4 @@
-const PALETTE = ['#00555F', '#0D2C2F', '#CD505F', '#3A7D85', '#B5465F', '#2F4F52'];
+const PALETTE = ['#0A0A0A', '#262626', '#3F6212', '#404040', '#1F2937', '#52525B'];
 
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();

@@ -10,7 +10,7 @@ export function ScoreRing({ pct, cls, size = 168 }: { pct: number | null; cls: C
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#EEF2F2" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F0F0EC" strokeWidth={stroke} />
         {pct !== null && (
           <circle
             cx={size / 2} cy={size / 2} r={r} fill="none" stroke={complianceTone[cls].ring} strokeWidth={stroke}

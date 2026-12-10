@@ -22,6 +22,13 @@ Time | Task | Tool used | Result | Issues and solutions
 09:46 | Unit tests (scoring, experience boundaries, demo scenario, URL parsing, disclosure detection) run with Node's built-in TS support | Claude | 10/10 passed | Vitest itself runs after `npm install`
 09:46 | Verified dataset maths | Claude | 677 videos, 464 disclosed, 68.5% platform average; all categories present; one influencer "Not yet rated" | —
 09:47 | README, Supabase schema, build log | Claude | Done | —
+09:50–09:57 | Team ran `npm install`, `npm test`, `npm run build` on macOS | npm, Vite | Build succeeded | Vite warned about a >500 kB chunk; fixed with `manualChunks` (react / recharts split)
+09:59–10:10 | First push to GitHub | git, GitHub | Push succeeded after setup | Account password rejected, so a classic personal access token was created. A token was accidentally exposed in chat, revoked and replaced. The first repo had leftover history, so the team chose the final repo `urrspy/advere`
+10:17 | Added Cloudflare Pages Function alternative; refactored YouTube lookup into a shared `lookupVideo()` | Claude | Same logic for Vercel and Cloudflare | —
+10:19–10:31 | Team deployed on Vercel; local project pushed to `urrspy/advere` replacing an outdated uploaded snapshot | git, Vercel | Repo verified: correct files, no `.env` | Uploaded `.tar.gz` snapshot was older than the working copy
+10:35–10:44 | YouTube Data API v3 key created (restricted to YouTube Data API v3) and added to Vercel env vars | Google Cloud, Vercel | In progress — confirm after production test | Key never committed or shared in chat
+10:44–10:50 | Redesign: black + lime visual identity, landing copy shortened about 50%, dark hero and "Why ADVERE" section reduced to four short benefits, subtle fade/hover animations | Claude | All pages re-themed through Tailwind tokens; functionality unchanged | Team feedback: landing page had too much text
+11:04–11:09 | "Apply as influencer" (/apply): live YouTube channel lookup (channels.list forHandle) and automated eligibility check against published monetisation thresholds (YouTube Partner Program, TikTok Creator Rewards, Instagram Creator Marketplace); approved applicants are added as "Not yet rated" | Claude, Web search for current thresholds | Tested in local browser: TikTok application → "Eligible, pending manual review" → profile published with self-reported badge; channel endpoint without key returns a clear 503 and the video endpoint falls back to oEmbed | TikTok/Instagram have no free public API, so their figures are labelled self-reported. Labelled as an automated rule-based check, not AI. 5 new unit tests pass
 
 ## Testing results
 _To be filled in with actual results from local and production testing._
