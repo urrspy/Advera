@@ -6,7 +6,7 @@ ADVERE is a B2B influencer discovery, rating and advertising-transparency platfo
 
 - **Challenge code:** M1 — Influencers who don't say #ad
 - **Live application:** _add Vercel URL here_
-- **Repository:** https://github.com/Pikasoslieka/advere
+- **Repository:** https://github.com/urrspy/advere
 
 > All influencers, brands, campaigns and reviews in this prototype are **fictional demonstration data**. Compliance scores are brand-submitted assessments, not legal certification. Real YouTube metadata shown in the Video Evidence Checker is never attached to these fictional profiles.
 
@@ -44,13 +44,13 @@ ADVERE adds **accountability** as a measurable selection criterion:
 
 ## Technology stack
 
-React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · React Router 6 · Recharts · Lucide React · Vercel (static hosting + Node serverless function) · LocalStorage (data) · Vitest (unit tests).
+React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · React Router 6 · Recharts · Lucide React · Vercel (static hosting + serverless function; Cloudflare Pages Function also included) · LocalStorage (data) · Vitest (unit tests).
 
 ## API integrations
 
 | API | Where | Notes |
 |---|---|---|
-| YouTube Data API v3 `videos.list` (`part=snippet,statistics`) | `api/youtube.ts` (Vercel function) | Key read from `YOUTUBE_API_KEY` on the server only. 6 s timeout, ID validation, quota/not-found handling. |
+| YouTube Data API v3 `videos.list` (`part=snippet,statistics`) | `api/youtube.ts` (shared logic) → Vercel function (`api/`) / Cloudflare Pages Function (`functions/`) | Key read from `YOUTUBE_API_KEY` on the server only. 6 s timeout, ID validation, quota/not-found handling. |
 | YouTube oEmbed (public, no key) | same function, fallback | Used automatically when the key is missing, the quota is exceeded or the Data API fails. Returns title, channel and thumbnail only, and the UI says that description analysis is unavailable. |
 | Manual evidence | Review form | If both APIs fail, the URL can still be attached as manual evidence. |
 
@@ -89,10 +89,14 @@ npm run build
 
 ## Deployment (Vercel)
 
-1. Go to vercel.com → Add New → Project → import the GitHub repo `advere`. The framework preset is detected as **Vite**.
-2. Under Environment Variables, add `YOUTUBE_API_KEY` for Production (and Preview).
-3. Click Deploy. `vercel.json` rewrites every non-`/api/` route to `index.html`, so refreshing nested routes such as `/influencers/inf-01` works.
-4. To verify: open `/`, `/discover`, `/influencers/inf-01` and refresh each one. Then open `/api/youtube?id=dQw4w9WgXcQ` and check that it returns JSON with `"source":"youtube-data-api"`.
+The live app is hosted on **Vercel**. `api/youtube.ts` runs as a Vercel serverless function, so the key stays on the server.
+
+1. Go to vercel.com → **Add New → Project** and import `urrspy/advere`. The framework preset is detected as **Vite** (build `npm run build`, output `dist`).
+2. Under Project → Settings → Environment Variables, add `YOUTUBE_API_KEY` for Production (and Preview), then redeploy.
+3. `vercel.json` rewrites every non-`/api/` route to `index.html`, so refreshing nested routes such as `/influencers/inf-01` works.
+4. To verify: open `/`, `/discover` and `/influencers/inf-01` and refresh each one. Then open `/api/youtube?id=dQw4w9WgXcQ` and check that it returns JSON with `"source":"youtube-data-api"`.
+
+**Cloudflare Pages alternative:** `functions/api/youtube.ts` is a Pages Function that uses the same lookup logic. Use build command `npm run build`, output `dist`, and add `YOUTUBE_API_KEY` as a secret.
 
 ## Demonstration scenario
 

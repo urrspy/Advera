@@ -3,7 +3,8 @@
  * Server-side proxy for the YouTube Data API v3 (videos.list, part=snippet,statistics)
  * with the public YouTube oEmbed endpoint as a fallback. The key is read from
  * process.env.YOUTUBE_API_KEY and is never sent to the browser.
- * Works as a Vercel Node function and as Vite dev middleware.
+ * Works as a Vercel Node function, as Vite dev middleware, and (via functions/api/youtube.ts)
+ * as a Cloudflare Pages Function.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
@@ -93,19 +94,18 @@ async function fromOEmbed(id: string, why: string) {
   };
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  if (req.method && req.method !== 'GET') return send(res, 405, { error: 'Method not allowed.' });
-  const id = new URL(req.url ?? '/', 'http://localhost').searchParams.get('id') ?? '';
-  if (!ID_RE.test(id)) return send(res, 400, { error: 'Invalid YouTube video ID.' });
+export interface LookupResult { status: number; body: unknown }
 
-  const key = process.env.YOUTUBE_API_KEY;
+/** Platform-neutral lookup used by both the Vercel and Cloudflare Pages endpoints. */
+export async function lookupVideo(id: string, key: string | undefined): Promise<LookupResult> {
+  if (!ID_RE.test(id)) return { status: 400, body: { error: 'Invalid YouTube video ID.' } };
   let why = 'YouTube Data API key is not configured on the server.';
   try {
     if (key) {
       const r = await fromDataApi(id, key);
-      if (r.ok) return send(res, 200, r.data);
+      if (r.ok) return { status: 200, body: r.data };
       if (r.reason === 'not_found') {
-        return send(res, 404, { error: 'No public YouTube video was found for this ID. It may be private, removed or mistyped.' });
+        return { status: 404, body: { error: 'No public YouTube video was found for this ID. It may be private, removed or mistyped.' } };
       }
       why =
         r.reason === 'quotaExceeded' || r.reason === 'dailyLimitExceeded'
@@ -115,17 +115,25 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   } catch (e) {
     why = (e as Error).name === 'AbortError' ? 'YouTube Data API timed out.' : 'YouTube Data API request failed.';
   }
-
   try {
     const o = await fromOEmbed(id, why);
-    if (o.ok) return send(res, 200, o.data);
+    if (o.ok) return { status: 200, body: o.data };
     if (o.status === 401 || o.status === 403 || o.status === 404) {
-      return send(res, 404, { error: 'This video is private, removed or does not allow public metadata.' });
+      return { status: 404, body: { error: 'This video is private, removed or does not allow public metadata.' } };
     }
   } catch {
     /* fall through */
   }
-  return send(res, 502, {
-    error: `${why} The oEmbed fallback is also unavailable. You can still paste the evidence URL manually and assess it yourself.`,
-  });
+  return {
+    status: 502,
+    body: { error: `${why} The oEmbed fallback is also unavailable. You can still paste the evidence URL manually and assess it yourself.` },
+  };
+}
+
+/** Vercel Node function + Vite dev middleware entry point. */
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  if (req.method && req.method !== 'GET') return send(res, 405, { error: 'Method not allowed.' });
+  const id = new URL(req.url ?? '/', 'http://localhost').searchParams.get('id') ?? '';
+  const r = await lookupVideo(id, process.env.YOUTUBE_API_KEY);
+  return send(res, r.status, r.body);
 }
