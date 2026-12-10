@@ -92,7 +92,7 @@ export default function Discover() {
             </select>
           </label>
         </div>
-        <div className={`${showFilters ? 'grid' : 'hidden'} mt-3 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-5`}>
+        <div className={`${showFilters ? 'grid' : 'hidden'} mt-3 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3 xl:grid-cols-6`}>
           <select className="input" aria-label="Content category" value={f.category} onChange={(e) => set('category', e.target.value)}>
             <option value="">All categories</option>
             {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
@@ -102,16 +102,16 @@ export default function Discover() {
             {PLATFORMS.map((c) => <option key={c}>{c}</option>)}
           </select>
           <select className="input" aria-label="Experience category" value={f.experience} onChange={(e) => set('experience', e.target.value as ExperienceCategory | '')}>
-            <option value="">All experience levels</option>
+            <option value="">Any experience</option>
             {EXPERIENCE_ORDER.map((c) => <option key={c} value={c}>{c} ({EXPERIENCE_RANGES[c]})</option>)}
           </select>
           <select className="input" aria-label="Follower count" value={f.followers} onChange={(e) => set('followers', e.target.value)}>
             {FOLLOWER_BANDS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
           </select>
-          <div className="flex items-center gap-3 rounded-lg border border-line px-3 py-1.5">
-            <label htmlFor="minc" className="whitespace-nowrap text-xs font-medium text-ink-soft">Min. compliance</label>
-            <input id="minc" type="range" min={0} max={100} step={5} value={f.minCompliance} onChange={(e) => set('minCompliance', Number(e.target.value))} className="flex-1 accent-teal" />
-            <span className="w-9 text-right text-sm font-semibold tabular-nums">{f.minCompliance}%</span>
+          <div className="flex min-w-0 items-center gap-3 rounded-lg border border-line px-3 py-1.5 sm:col-span-2">
+            <label htmlFor="minc" className="shrink-0 whitespace-nowrap text-xs font-medium text-ink-soft">Min. compliance</label>
+            <input id="minc" type="range" min={0} max={100} step={5} value={f.minCompliance} onChange={(e) => set('minCompliance', Number(e.target.value))} className="min-w-0 flex-1 accent-teal" />
+            <span className="w-11 shrink-0 text-right text-sm font-semibold tabular-nums">{f.minCompliance}%</span>
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-line pt-3">

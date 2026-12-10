@@ -5,7 +5,7 @@
 ADVERE is a B2B influencer discovery, rating and advertising-transparency platform. Brands discover creators, compare them on **advertising compliance** (how reliably sponsored videos are disclosed as ads) alongside reach and engagement, and review creators after completed sponsored collaborations.
 
 - **Challenge code:** M1 — Influencers who don't say #ad
-- **Live application:** _add Vercel URL here_
+- **Live application:** https://advere.vercel.app
 - **Repository:** https://github.com/urrspy/advere
 
 > All influencers, brands, campaigns and reviews in this prototype are **fictional demonstration data**. Compliance scores are brand-submitted assessments, not legal certification. Real YouTube metadata shown in the Video Evidence Checker is never attached to these fictional profiles.
@@ -39,6 +39,7 @@ ADVERE adds **accountability** as a measurable selection criterion:
 | Profile (`/influencers/:id`) | Compliance ring, disclosed/undisclosed counts, performance bars, collaboration history, Video Evidence Checker |
 | Submit review (`/review`) | Validated form with star ratings, a live preview of the updated compliance and experience, duplicate prevention and an optional evidence checker |
 | My collaborations (`/collaborations`) | All reviewed campaigns, filterable by company |
+| Apply as influencer (`/apply`) | Creators connect YouTube, TikTok and Instagram. An automated eligibility check compares them with each platform's published monetisation thresholds; YouTube subscriber and upload counts are verified live with `channels.list`. Approved creators join as "Not yet rated" |
 
 **Reset demo data** (bottom of the sidebar) restores the original dataset after a confirmation, so the live demo is reproducible.
 
@@ -53,6 +54,7 @@ React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · React Router 6 · Recharts
 | YouTube Data API v3 `videos.list` (`part=snippet,statistics`) | `api/youtube.ts` (shared logic) → Vercel function (`api/`) / Cloudflare Pages Function (`functions/`) | Key read from `YOUTUBE_API_KEY` on the server only. 6 s timeout, ID validation, quota/not-found handling. |
 | YouTube oEmbed (public, no key) | same function, fallback | Used automatically when the key is missing, the quota is exceeded or the Data API fails. Returns title, channel and thumbnail only, and the UI says that description analysis is unavailable. |
 | Manual evidence | Review form | If both APIs fail, the URL can still be attached as manual evidence. |
+| YouTube Data API v3 `channels.list` (`forHandle`) | `api/youtube-channel.ts` | Live channel verification for creator applications (subscribers, videos, views). |
 
 The browser only calls `/api/youtube?id=…`. The key never appears in client code or the bundle. During `npm run dev`, a small Vite middleware serves the same handler locally.
 
@@ -129,6 +131,7 @@ Creators are external partners in the brand's task environment, comparable to su
 - Company verification is **simulated**. New reviews are labelled "Simulated verification".
 - Disclosure detection scans only the YouTube description. Verbal, on-screen or platform-label disclosures are not detected, so a brand must assess them.
 - Only YouTube is supported by the evidence checker. Instagram and TikTok have no comparable free public API.
+- Creator applications: TikTok and Instagram have no free public API, so their figures are self-reported and labelled as pending manual review. YouTube watch hours are private, so they are self-reported too. The eligibility check is rule-based, not AI.
 - There is no authentication or multi-brand accounts. "My collaborations" uses a company filter instead.
 
 ## Team

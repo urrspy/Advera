@@ -26,12 +26,38 @@ Time | Task | Tool used | Result | Issues and solutions
 09:59–10:10 | First push to GitHub | git, GitHub | Push succeeded after setup | Account password rejected, so a classic personal access token was created. A token was accidentally exposed in chat, revoked and replaced. The first repo had leftover history, so the team chose the final repo `urrspy/advere`
 10:17 | Added Cloudflare Pages Function alternative; refactored YouTube lookup into a shared `lookupVideo()` | Claude | Same logic for Vercel and Cloudflare | —
 10:19–10:31 | Team deployed on Vercel; local project pushed to `urrspy/advere` replacing an outdated uploaded snapshot | git, Vercel | Repo verified: correct files, no `.env` | Uploaded `.tar.gz` snapshot was older than the working copy
-10:35–10:44 | YouTube Data API v3 key created (restricted to YouTube Data API v3) and added to Vercel env vars | Google Cloud, Vercel | In progress — confirm after production test | Key never committed or shared in chat
+10:35–10:44 | YouTube Data API v3 key created (restricted to YouTube Data API v3) and added to Vercel env vars | Google Cloud, Vercel | Confirmed working in production at 11:16 | Key never committed or shared in chat
 10:44–10:50 | Redesign: black + lime visual identity, landing copy shortened about 50%, dark hero and "Why ADVERE" section reduced to four short benefits, subtle fade/hover animations | Claude | All pages re-themed through Tailwind tokens; functionality unchanged | Team feedback: landing page had too much text
 11:04–11:09 | "Apply as influencer" (/apply): live YouTube channel lookup (channels.list forHandle) and automated eligibility check against published monetisation thresholds (YouTube Partner Program, TikTok Creator Rewards, Instagram Creator Marketplace); approved applicants are added as "Not yet rated" | Claude, Web search for current thresholds | Tested in local browser: TikTok application → "Eligible, pending manual review" → profile published with self-reported badge; channel endpoint without key returns a clear 503 and the video endpoint falls back to oEmbed | TikTok/Instagram have no free public API, so their figures are labelled self-reported. Labelled as an automated rule-based check, not AI. 5 new unit tests pass
+11:15 | Pushed redesign + creator applications; Vercel redeployed | git, Vercel | Live at advere.vercel.app | —
+11:16 | Production API test | Claude (built-in browser) | `/api/youtube` returned `source: youtube-data-api` (key works); invalid ID → 400 | `/api/youtube-channel` crashed (FUNCTION_INVOCATION_FAILED): Vercel's ESM runtime needs `.js` on relative imports. Fixed with `./youtube.js`
+11:20 | Pushed fix and retested | Claude (built-in browser) | Channel lookup works: real channel → 200 with live stats; unknown handle → 404; invalid handle → 400 | —
+11:21–11:22 | Production end-to-end demo test | Claude (built-in browser) | All checks passed (see Testing results) | Sidebar is a mobile menu in narrow windows; reset is reachable from the menu
 
-## Testing results
-_To be filled in with actual results from local and production testing._
+## Testing results (actual)
+
+Local (team's Mac, 09:50–11:15): `npm install` ✅ · `npm test` ✅ (unit tests for compliance maths, experience boundaries, demo scenario, URL parsing, disclosure detection, eligibility) · `npm run build` ✅
+
+Production, https://advere.vercel.app (11:16–11:22, built-in browser):
+
+| Test | Result |
+|---|---|
+| Landing page and navigation; new black/lime design | ✅ |
+| Direct load / refresh of nested routes (`/apply`, `/influencers/inf-01`, `/review`, `/dashboard`) | ✅ no 404 |
+| Demo profile before review: Lina Marković 50 videos / 48 disclosed / 96% / Experienced | ✅ |
+| "Fill demo example" live preview: campaign 40%, 96% → 86.7%, Experienced → Professional | ✅ |
+| Submit review → redirect to profile: 60 videos, 52 disclosed, 86.7%, Professional, 6 reviews | ✅ |
+| Dashboard updates without refresh: 677 → 687 videos, 40 → 41 reviews, 68.5% → 68.1% | ✅ |
+| Duplicate review (same company, influencer and campaign) rejected | ✅ |
+| Data persists across page loads (LocalStorage) | ✅ |
+| Reset demo data (with confirmation) restores 677 / 40 / 68.5%, persists after reload | ✅ |
+| YouTube Data API video lookup (`/api/youtube`) | ✅ live data |
+| Invalid video ID | ✅ 400 with message |
+| YouTube channel lookup for applications (`/api/youtube-channel`) | ✅ after fix (real → 200, unknown → 404, invalid → 400) |
+| Missing API key (tested locally) | ✅ video falls back to oEmbed; channel lookup returns clear 503 |
+| Creator application → eligibility check → published "Not yet rated" profile (tested locally) | ✅ |
+
+Not separately tested: both YouTube APIs being down at the same time (the code path shows an error with manual-URL fallback).
 
 ## Deployment status
-_Not yet deployed._
+Deployed on Vercel at https://advere.vercel.app from GitHub `urrspy/advere` (`main`). `YOUTUBE_API_KEY` configured as a server-side environment variable.
